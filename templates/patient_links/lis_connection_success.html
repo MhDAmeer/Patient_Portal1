@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Connected{% endblock %}
+{% block page_title %}LIS connected{% endblock %}
+{% block content %}
+<div style="max-width:640px" class="mx-auto">
+  <div class="card-lc"><div class="card-body-lc p-4 text-center">
+    <div class="stat justify-content-center mb-3"><div class="ico" style="width:64px;height:64px;font-size:1.9rem;background:#e3f6ee;color:var(--ok)"><i class="bi bi-patch-check-fill"></i></div></div>
+    <h1 class="h4">Your LIS account is connected</h1>
+    <p class="text-muted">Approved by the laboratory administrator. Record ending in <strong>{{ link.mrn_masked }}</strong>. You can now view your authorized laboratory information.</p>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+      <a class="btn btn-primary" href="{% url 'results:list' %}">View results</a>
+      <a class="btn btn-outline-primary" href="{% url 'orders:list' %}">Lab orders</a>
+      <a class="btn btn-outline-primary" href="{% url 'reports:list' %}">Reports</a>
+    </div>
+  </div></div>
+</div>
+{% endblock %}

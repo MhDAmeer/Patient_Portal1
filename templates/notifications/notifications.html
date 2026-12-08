@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Notifications</h1><p>Account, LIS connection, appointment, report and security updates.</p></div>
+  <form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<button class="btn btn-outline-primary" type="submit">Mark all as read</button></form>
+</div>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a class="btn btn-sm {% if not kind %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'notifications:index' %}">All</a>
+  {% for value, name in kinds %}<a class="btn btn-sm {% if kind == value %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?kind={{ value }}">{{ name }}</a>{% endfor %}
+</div>
+<div class="card-lc">
+  {% for n in items %}
+    <form method="post" action="{% url 'notifications:read' n.pk %}">{% csrf_token %}
+      <button class="notif-item {% if not n.is_read %}unread{% endif %} w-100 text-start border-0 bg-transparent" type="submit">
+        <div class="d-flex justify-content-between"><strong>{{ n.title }}</strong><small>{{ n.created_at|date:"d M Y, H:i" }}</small></div>
+        <div class="text-muted small">{{ n.message }}</div>
+      </button>
+    </form>
+  {% empty %}
+    {% include 'partials/_empty.html' with title="No notifications" icon="bi-bell" %}
+  {% endfor %}
+</div>
+{% endblock %}

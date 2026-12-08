@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load portal_extras %}
+{% block title %}Order {{ order.order_id }}{% endblock %}
+{% block page_title %}Order details{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Order {{ order.order_id }}</h1><p>{{ order.ordered_at|lis_dt|date:"d M Y" }} · {{ order.facility }}</p></div>
+  <div class="d-flex gap-2 align-items-center">{% include 'partials/_status_badge.html' with status=order.status %}<a class="btn btn-outline-primary" href="{% url 'orders:list' %}">Back</a></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card-lc"><div class="card-head"><h2>Tests ordered</h2></div>
+      <ul class="list-group list-group-flush">{% for t in order.test_names %}<li class="list-group-item">{{ t }}</li>{% endfor %}</ul></div>
+    {% if reports %}
+    <div class="card-lc mt-4"><div class="card-head"><h2>Reports</h2></div>
+      {% for r in reports %}<div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom"><span class="small fw-semibold">{{ r.title }}</span><a class="btn btn-sm btn-outline-primary" href="{% url 'reports:file' r.report_id %}"><i class="bi bi-download"></i></a></div>{% endfor %}</div>
+    {% endif %}
+  </div>
+  <div class="col-lg-7">
+    <div class="card-lc"><div class="card-head"><h2>Released results</h2></div>
+      <div class="table-responsive"><table class="table table-lc">
+        <thead><tr><th>Test</th><th>Value</th><th>Reference</th><th>Flag</th></tr></thead>
+        <tbody>
+        {% for r in results %}
+          <tr><td><a href="{% url 'results:detail' r.result_id %}">{{ r.test_name }}</a></td><td>{{ r.value }} {{ r.unit }}</td><td>{{ r.reference_range }}</td><td>{% if r.flag %}{% include 'partials/_status_badge.html' with status=r.flag %}{% endif %}</td></tr>
+        {% empty %}
+          <tr><td colspan="4">{% include 'partials/_empty.html' with title="No released results yet" text="Results appear here once verified and released." icon="bi-activity" %}</td></tr>
+        {% endfor %}
+        </tbody></table></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

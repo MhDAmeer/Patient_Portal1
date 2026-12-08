@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Admin dashboard{% endblock %}
+{% block page_title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Administration overview</h1><p>Monitor portal users and laboratory connection requests.</p></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="card-lc h-100"><div class="card-body-lc stat"><div class="ico"><i class="bi bi-people"></i></div><div><div class="text-muted small">Patient accounts</div><div class="h4 mb-0">{{ patient_count }}</div></div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card-lc h-100"><div class="card-body-lc stat"><div class="ico"><i class="bi bi-link-45deg"></i></div><div><div class="text-muted small">Connection requests</div><div class="h4 mb-0">{{ request_count }}</div></div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card-lc h-100"><div class="card-body-lc stat"><div class="ico"><i class="bi bi-hourglass-split"></i></div><div><div class="text-muted small">Awaiting approval</div><div class="h4 mb-0">{{ pending_count }}</div></div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card-lc h-100"><div class="card-body-lc stat"><div class="ico"><i class="bi bi-patch-check"></i></div><div><div class="text-muted small">Active connections</div><div class="h4 mb-0">{{ connected_count }}</div></div></div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-12">
+    <section class="card-lc">
+      <div class="card-head"><h2>Connected accounts</h2><a class="small" href="{% url 'audit:requests' %}">View all requests</a></div>
+      <div class="table-responsive"><table class="table table-lc">
+        <thead><tr><th>Patient</th><th>Portal account</th><th>Laboratory</th><th>MRN (full where available)</th><th>Connected</th></tr></thead>
+        <tbody>
+        {% for link in connected_links %}
+          <tr>
+            <td>{{ link.request.patient_name|default:"-" }}</td>
+            <td>{{ link.user.email }}</td>
+            <td>{{ link.display_name }}</td>
+            <td>{{ link.request.mrn|default:link.request.mrn_masked|default:"-" }}</td>
+            <td class="text-nowrap">{{ link.linked_at|date:"d M Y, H:i" }}</td>
+          </tr>
+        {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No connected accounts yet.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-7">
+    <section class="card-lc h-100">
+      <div class="card-head"><h2>Recent connection requests</h2><a class="small" href="{% url 'audit:requests' %}">View all</a></div>
+      <div class="table-responsive"><table class="table table-lc">
+        <thead><tr><th>Started</th><th>User</th><th>Patient</th><th>MRN</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for r in recent_requests %}
+          <tr><td class="text-nowrap">{{ r.created_at|date:"d M Y, H:i" }}</td><td>{{ r.user.email }}</td><td>{{ r.patient_name|default:"-" }}</td><td>{{ r.mrn|default:r.mrn_masked|default:"-" }}</td><td><span class="status-badge info">{{ r.get_status_display }}</span></td></tr>
+        {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No connection requests yet.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+  </div>
+  <div class="col-xl-5">
+    <section class="card-lc h-100">
+      <div class="card-head"><h2>Recent audit activity</h2><a class="small" href="{% url 'audit:logs' %}">View all</a></div>
+      <div>
+        {% for entry in recent_logs %}
+          <div class="px-3 py-2 border-bottom d-flex justify-content-between gap-3"><div class="min-w-0"><span class="status-badge info">{{ entry.action }}</span><div class="small text-muted text-truncate mt-1">{{ entry.actor }}{% if entry.target %} · {{ entry.target }}{% endif %}</div></div><time class="small text-muted text-nowrap">{{ entry.created_at|date:"d M, H:i" }}</time></div>
+        {% empty %}<div class="empty">No audit activity yet.</div>{% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

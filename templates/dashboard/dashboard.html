@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load portal_extras %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="hero-card mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1 class="h3 mb-1">Welcome back, {{ first_name }}</h1>
+      <div class="opacity-75">{% if lis_connected %}Your laboratory account is connected.{% else %}Your portal account is active. Connect to a lab to view your lab information.{% endif %}</div>
+    </div>
+    {% if not lis_connected %}<a class="btn btn-light" href="{% url 'links:connect' %}"><i class="bi bi-link-45deg me-1"></i>Connect to a lab</a>{% endif %}
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6 col-xl-4">
+    <div class="card-lc h-100"><div class="card-body-lc stat">
+      <div class="ico"><i class="bi bi-person-circle"></i></div>
+      <div class="min-w-0"><div class="text-muted small">Profile</div><div class="fw-semibold">{{ user.full_name }}</div><div class="small text-muted">{{ user.email }}</div></div>
+      <a class="btn btn-sm btn-outline-primary ms-auto" href="{% url 'profiles:profile' %}">Edit</a>
+    </div></div>
+  </div>
+  <div class="col-md-6 col-xl-4">
+    <div class="card-lc h-100"><div class="card-body-lc stat">
+      <div class="ico"><i class="bi bi-link-45deg"></i></div>
+      <div><div class="text-muted small">Lab connection</div>{% include 'partials/_status_badge.html' with status=status %}</div>
+      <a class="btn btn-sm btn-outline-primary ms-auto" href="{% url 'links:status' %}">Details</a>
+    </div></div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card-lc h-100"><div class="card-body-lc stat">
+      <div class="ico"><i class="bi bi-calendar2-check"></i></div>
+      <div><div class="text-muted small">Next appointment</div>
+        {% with next=upcoming.0 %}{% if next %}<div class="fw-semibold">{{ next.service_name }}</div><div class="small text-muted">{{ next.start|date:"d M, H:i" }}</div>{% else %}<div class="fw-semibold">None scheduled</div>{% endif %}{% endwith %}
+      </div>
+    </div></div>
+  </div>
+</div>
+
+{% if lis_connected %}
+<div class="row g-4 mb-4">
+  <div class="col-xl-4">
+    <div class="card-lc h-100">
+      <div class="card-head"><h2>Recent orders</h2><a class="small" href="{% url 'orders:list' %}">View all</a></div>
+      {% for o in orders %}
+        <a class="d-block px-3 py-2 border-bottom text-body" href="{% url 'orders:detail' o.order_id %}">
+          <div class="d-flex justify-content-between"><strong class="small">{{ o.order_id }}</strong>{% include 'partials/_status_badge.html' with status=o.status %}</div>
+          <div class="small text-muted">{{ o.test_names|join:", "|truncatechars:50 }} · {{ o.ordered_at|lis_dt|date:"d M Y" }}</div>
+        </a>
+      {% empty %}{% include 'partials/_empty.html' with title="No orders yet" icon="bi-clipboard2-pulse" %}{% endfor %}
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card-lc h-100">
+      <div class="card-head"><h2>Released results</h2><a class="small" href="{% url 'results:list' %}">View all</a></div>
+      {% for r in results %}
+        <a class="d-block px-3 py-2 border-bottom text-body" href="{% url 'results:detail' r.result_id %}">
+          <div class="d-flex justify-content-between"><strong class="small">{{ r.test_name }}</strong>{% if r.flag %}{% include 'partials/_status_badge.html' with status=r.flag %}{% endif %}</div>
+          <div class="small text-muted">{{ r.value }} {{ r.unit }} · {{ r.released_at|lis_dt|date:"d M Y" }}</div>
+        </a>
+      {% empty %}{% include 'partials/_empty.html' with title="No released results" icon="bi-activity" %}{% endfor %}
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card-lc h-100">
+      <div class="card-head"><h2>Available reports</h2><a class="small" href="{% url 'reports:list' %}">View all</a></div>
+      {% for r in reports %}
+        <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+          <div><div class="small fw-semibold">{{ r.title }}</div><div class="small text-muted">{{ r.issued_at|lis_dt|date:"d M Y" }}</div></div>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'reports:file' r.report_id %}"><i class="bi bi-download"></i></a>
+        </div>
+      {% empty %}{% include 'partials/_empty.html' with title="No reports yet" icon="bi-file-earmark-medical" %}{% endfor %}
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card-lc mb-4">
+  <div class="card-body-lc d-flex flex-wrap align-items-center gap-3">
+    <div class="stat"><div class="ico"><i class="bi bi-shield-lock"></i></div></div>
+    <div class="flex-grow-1">
+      <h2 class="h5 mb-1">Your lab information stays private until you connect</h2>
+      <p class="text-muted mb-0">Verify your patient details, confirm a code sent to your email, and wait for administrator approval. Orders, results and reports then appear here.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'links:connect' %}">Connect to a lab</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card-lc h-100">
+      <div class="card-head"><h2>Upcoming appointments</h2><a class="small" href="{% url 'appointments:list' %}">View all</a></div>
+      {% for a in upcoming %}
+        <div class="px-3 py-2 border-bottom"><div class="fw-semibold small">{{ a.service_name }}</div><div class="small text-muted">{{ a.facility_name }} · {{ a.start|date:"d M, H:i" }}</div></div>
+      {% empty %}{% include 'partials/_empty.html' with title="No upcoming appointments" icon="bi-calendar2" %}{% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-lc h-100">
+      <div class="card-head"><h2>Notifications</h2><a class="small" href="{% url 'notifications:index' %}">View all</a></div>
+      {% for n in recent_notifications %}
+        <div class="px-3 py-2 border-bottom"><div class="fw-semibold small">{{ n.title }}</div><div class="small text-muted">{{ n.message|truncatechars:70 }}</div></div>
+      {% empty %}{% include 'partials/_empty.html' with title="No notifications" icon="bi-bell" %}{% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-lc h-100">
+      <div class="card-head"><h2>Recent activity</h2></div>
+      {% for a in activity %}
+        <div class="px-3 py-2 border-bottom d-flex justify-content-between"><span class="small">{% for key, text in activity_labels.items %}{% if key == a.action %}{{ text }}{% endif %}{% endfor %}</span><span class="small text-muted">{{ a.created_at|date:"d M, H:i" }}</span></div>
+      {% empty %}{% include 'partials/_empty.html' with title="No activity yet" icon="bi-clock-history" %}{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

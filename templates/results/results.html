@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load portal_extras %}
+{% block title %}Results{% endblock %}
+{% block page_title %}Results{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Laboratory results</h1><p>Only verified, released results are shown.</p></div></div>
+<div class="card-lc">
+  <form class="card-head filter-toolbar gap-2 flex-wrap" method="get">
+    <input class="form-control" style="max-width:280px" type="search" name="q" value="{{ q }}" placeholder="Search test or order ID">
+    <select class="form-select" style="max-width:200px" name="flag" onchange="this.form.submit()">
+      <option value="">All flags</option>
+      {% for f in flags %}<option value="{{ f }}" {% if f == flag %}selected{% endif %}>{{ f|label }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary" type="submit">Filter</button>
+  </form>
+  <div class="table-responsive"><table class="table table-lc">
+    <thead><tr><th>Test</th><th>Value</th><th>Reference range</th><th>Flag</th><th>Released</th><th></th></tr></thead>
+    <tbody>
+    {% for r in results %}
+      <tr>
+        <td class="fw-semibold">{{ r.test_name }}</td>
+        <td>{{ r.value }} {{ r.unit }}</td>
+        <td>{{ r.reference_range }}</td>
+        <td>{% if r.flag %}{% include 'partials/_status_badge.html' with status=r.flag %}{% endif %}</td>
+        <td>{{ r.released_at|lis_dt|date:"d M Y" }}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'results:detail' r.result_id %}">View</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">{% include 'partials/_empty.html' with title="No results found" icon="bi-activity" %}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+{% endblock %}

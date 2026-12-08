@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load portal_extras %}
+{% block title %}Lab orders{% endblock %}
+{% block page_title %}Lab orders{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Lab orders</h1><p>Orders from your laboratory record.</p></div></div>
+<div class="card-lc">
+  <form class="card-head filter-toolbar gap-2 flex-wrap" method="get">
+    <input class="form-control" style="max-width:280px" type="search" name="q" value="{{ q }}" placeholder="Search order ID or test">
+    <select class="form-select" style="max-width:200px" name="status" onchange="this.form.submit()">
+      <option value="">All statuses</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s|label }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary" type="submit">Filter</button>
+  </form>
+  <div class="table-responsive"><table class="table table-lc">
+    <thead><tr><th>Order ID</th><th>Tests</th><th>Date</th><th>Facility</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      <tr>
+        <td class="fw-semibold">{{ o.order_id }}</td>
+        <td>{{ o.test_names|join:", "|truncatechars:60 }}</td>
+        <td>{{ o.ordered_at|lis_dt|date:"d M Y" }}</td>
+        <td>{{ o.facility }}</td>
+        <td>{% include 'partials/_status_badge.html' with status=o.status %}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'orders:detail' o.order_id %}">Details</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">{% include 'partials/_empty.html' with title="No orders found" text="Try changing your search or filter." icon="bi-clipboard2-pulse" %}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include 'partials/_head.html' %}
+  <title>{% block title %}Sign in{% endblock %} · Patient Portal</title>
+</head>
+<body class="auth-body">
+<div class="auth-grid">
+  <aside class="auth-side">
+    <a class="brand p-0" href="{% url 'dashboard:home' %}">
+      <span class="brand-mark"><i class="bi bi-heart-pulse-fill"></i></span>
+      <span>Patient Portal<small>Secure laboratory access</small></span>
+    </a>
+    <div>
+      <h2>Your laboratory care, in one secure place.</h2>
+      <ul>
+        <li><i class="bi bi-shield-check"></i>Private account, separate from lab records</li>
+        <li><i class="bi bi-file-earmark-medical"></i>View authorized results and reports</li>
+        <li><i class="bi bi-calendar2-check"></i>Request and manage appointments</li>
+      </ul>
+    </div>
+    <small>Connecting your laboratory record is optional and always verified.</small>
+  </aside>
+  <section class="auth-main">
+    <div class="auth-card">
+      <a class="d-lg-none d-flex align-items-center gap-2 mb-4 text-decoration-none" href="{% url 'dashboard:home' %}">
+        <span class="brand-mark" style="background:var(--blue);color:#fff"><i class="bi bi-heart-pulse-fill"></i></span>
+        <span class="fw-bold text-dark">Patient Portal</span>
+      </a>
+      {% include 'partials/_messages.html' %}
+      {% block form %}{% endblock %}
+    </div>
+  </section>
+</div>
+{% include 'partials/_scripts.html' %}
+</body>
+</html>

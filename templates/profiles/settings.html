@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Settings</h1><p>Choose how the portal contacts you.</p></div></div>
+<div class="card-lc" style="max-width:640px"><div class="card-head"><h2>Notification preferences</h2></div>
+  <div class="card-body-lc">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include 'partials/_form_body.html' %}
+      <p class="small text-muted">Result details are never sent by email. Emails only tell you that something is available in the portal.</p>
+      <button class="btn btn-primary" type="submit">Save preferences</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

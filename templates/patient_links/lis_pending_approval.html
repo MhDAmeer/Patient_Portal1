@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Awaiting approval{% endblock %}
+{% block page_title %}Connect to a lab{% endblock %}
+{% block content %}
+<div style="max-width:640px" class="mx-auto">
+  {% include 'partials/_stepper.html' with step=3 %}
+  <div class="card-lc"><div class="card-body-lc p-4 text-center">
+    <div class="stat justify-content-center mb-3"><div class="ico" style="width:64px;height:64px;font-size:1.8rem"><i class="bi bi-hourglass-split"></i></div></div>
+    <h1 class="h4">Awaiting administrator approval</h1>
+    <p class="text-muted">Your patient details and email code have been verified. Your LIS connection request is awaiting administrator approval.</p>
+
+    {% if req.status == 'OTP_VERIFIED' %}
+      <div class="alert alert-warning text-start">The request could not be sent to the laboratory yet.</div>
+      <form method="post">{% csrf_token %}<button class="btn btn-primary" type="submit">Send request again</button></form>
+    {% else %}
+      <dl class="row text-start small mt-4 mb-0">
+        <dt class="col-5 text-muted fw-normal">Patient</dt><dd class="col-7">{{ req.patient_name }}</dd>
+        <dt class="col-5 text-muted fw-normal">MRN</dt><dd class="col-7">{{ req.mrn_masked }}</dd>
+        <dt class="col-5 text-muted fw-normal">Email</dt><dd class="col-7">{{ req.gmail_masked }}</dd>
+        <dt class="col-5 text-muted fw-normal">Submitted</dt><dd class="col-7">{{ req.submitted_at|date:"d M Y, H:i" }}</dd>
+      </dl>
+    {% endif %}
+    <p class="small text-muted mt-3 mb-0">You'll be notified as soon as a decision is made. Clinical information stays hidden until then. You can keep using the rest of the portal.</p>
+  </div></div>
+</div>
+{% endblock %}

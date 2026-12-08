@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load portal_extras %}
+{% block title %}Security{% endblock %}
+{% block page_title %}Security{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Account security</h1><p>Manage your password, two-step sign-in and active sessions.</p></div></div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-lc h-100">
+      <div class="card-head"><h2>Change password</h2></div>
+      <div class="card-body-lc">
+        <form method="post" novalidate>
+          {% csrf_token %}<input type="hidden" name="action" value="change_password">
+          {% include 'partials/_form_body.html' with form=pw_form %}
+          <button class="btn btn-primary" type="submit">Update password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card-lc h-100">
+      <div class="card-head">
+        <h2>Two-step sign-in</h2>
+        {% if user.mfa_enabled %}<span class="status-badge ok">On</span>{% else %}<span class="status-badge info">Off</span>{% endif %}
+      </div>
+      <div class="card-body-lc">
+        <p class="text-muted">When on, you'll enter a code sent to your email each time you sign in, in addition to your password.</p>
+        <form method="post">
+          {% csrf_token %}<input type="hidden" name="action" value="toggle_mfa">
+          <label class="form-label" for="mfa-password">Confirm your password</label>
+          <div class="password-field mb-3">
+            <input class="form-control" id="mfa-password" type="password" name="password" autocomplete="current-password" required>
+            <button class="password-toggle" type="button" data-password-toggle aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+          </div>
+          <button class="btn {% if user.mfa_enabled %}btn-outline-primary{% else %}btn-primary{% endif %}" type="submit">{% if user.mfa_enabled %}Turn off{% else %}Turn on{% endif %}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card-lc">
+      <div class="card-head">
+        <h2>Active sessions</h2>
+        <form method="post" data-confirm="Sign out of all other devices?">{% csrf_token %}<input type="hidden" name="action" value="revoke_others">
+          <button class="btn btn-sm btn-outline-primary" type="submit">Sign out other devices</button></form>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-lc">
+          <thead><tr><th>Device</th><th>IP address</th><th>Last active</th><th></th></tr></thead>
+          <tbody>
+          {% for s in sessions %}
+            <tr>
+              <td class="small">{{ s.user_agent|truncatechars:70|default:"Unknown device" }}</td>
+              <td>{{ s.ip_address|default:"-" }}</td>
+              <td>{{ s.last_seen|date:"d M Y, H:i" }}</td>
+              <td class="text-end">
+                {% if s.session_key == current_key %}<span class="status-badge ok">This device</span>
+                {% else %}<form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="action" value="revoke_session"><input type="hidden" name="session_key" value="{{ s.session_key }}"><button class="btn btn-sm btn-outline-primary" type="submit">Sign out</button></form>{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4">{% include 'partials/_empty.html' with title="No sessions recorded" icon="bi-laptop" %}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

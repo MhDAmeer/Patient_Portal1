@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Manual review required{% endblock %}
+{% block page_title %}Connect to a lab{% endblock %}
+{% block content %}
+<div style="max-width:640px" class="mx-auto">
+  {% include 'partials/_stepper.html' with step=1 %}
+  <div class="card-lc"><div class="card-body-lc p-4 text-center">
+    <div class="stat justify-content-center mb-3"><div class="ico" style="width:64px;height:64px;font-size:1.8rem;background:#fdf3dd;color:var(--warn)"><i class="bi bi-person-lines-fill"></i></div></div>
+    <h1 class="h4">We need to review your details</h1>
+    <p class="text-muted">We couldn't automatically match your details to a single laboratory record. To protect your privacy, no record was selected and nothing was connected.</p>
+    <p class="text-muted">Please contact your laboratory and ask them to review your connection request. You can start again once they have confirmed your details.</p>
+    <form method="post" action="{% url 'links:cancel' %}" class="d-inline">{% csrf_token %}<button class="btn btn-primary" type="submit">Start over</button></form>
+    <a class="btn btn-outline-primary" href="{% url 'dashboard:index' %}">Back to dashboard</a>
+  </div></div>
+</div>
+{% endblock %}

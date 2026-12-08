@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load portal_extras %}
+{% block title %}Book appointment{% endblock %}
+{% block page_title %}Book appointment{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Book an appointment</h1><p>Booking at {{ link.display_name }}. Choose a facility and service, then pick an available time.</p></div></div>
+
+<div style="max-width:760px" class="card-lc">
+  <div class="card-body-lc">
+    <form method="get" class="row g-3 align-items-end mb-4">
+      <div class="col-md-5"><label class="form-label" for="facility">Facility</label>
+        <select class="form-select" id="facility" name="facility" onchange="this.form.submit()">
+          <option value="">Select a facility</option>
+          {% for f in facilities %}<option value="{{ f.facility_id }}" {% if f.facility_id|stringformat:"s" == fid %}selected{% endif %}>{{ f.name }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-5"><label class="form-label" for="service">Service</label>
+        <select class="form-select" id="service" name="service" {% if not facility %}disabled{% endif %}>
+          <option value="">Select a service</option>
+          {% for s in services %}<option value="{{ s.service_id }}" {% if s.service_id|stringformat:"s" == sid %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-2"><button class="btn btn-primary w-100" type="submit" {% if not facility %}disabled{% endif %}>Find slots</button></div>
+    </form>
+
+    {% if not facilities %}
+      {% include 'partials/_empty.html' with title="No facilities available" text="Facilities will appear here once the laboratory system provides them." icon="bi-hospital" %}
+    {% elif facility and service %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="facility" value="{{ fid }}"><input type="hidden" name="service" value="{{ sid }}">
+          <h2 class="h6 mb-3">Available times for {{ service.name }}</h2>
+        {% if slots %}
+          <div class="row g-2 mb-4">
+            {% for s in slots %}
+              <div class="col-6 col-md-4">
+                <input class="btn-check" type="radio" name="slot" id="slot{{ forloop.counter }}" value="{{ s.start }}" required>
+                <label class="btn btn-outline-primary w-100" for="slot{{ forloop.counter }}">{{ s.start|lis_dt|date:"D d M" }}<br><strong>{{ s.start|lis_dt|date:"H:i" }}</strong></label>
+              </div>
+            {% endfor %}
+          </div>
+          <button class="btn btn-primary" type="submit">Confirm appointment</button>
+          <a class="btn btn-outline-primary" href="{% url 'appointments:list' %}">Cancel</a>
+        {% else %}
+          {% include 'partials/_empty.html' with title="No slots available" text="Try another service or check back later." icon="bi-calendar-x" %}
+        {% endif %}
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

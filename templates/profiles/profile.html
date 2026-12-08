@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}My profile{% endblock %}
+{% block page_title %}My profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My profile</h1><p>Portal details only. Your laboratory record is managed by the laboratory.</p></div></div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-lc"><div class="card-head"><h2>Personal details</h2></div>
+      <div class="card-body-lc">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include 'partials/_form_body.html' %}
+          <div class="mb-3"><label class="form-label">Email address</label><input class="form-control" value="{{ user.email }}" disabled><div class="form-text">Email can't be changed here.</div></div>
+          <button class="btn btn-primary" type="submit">Save changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-lc mb-4"><div class="card-head"><h2>LIS connection</h2>{% include 'partials/_status_badge.html' with status=link_status %}</div>
+      <div class="card-body-lc"><a class="btn btn-outline-primary" href="{% url 'links:status' %}">Manage connection</a></div></div>
+    <div class="card-lc"><div class="card-head"><h2>Password &amp; security</h2></div>
+      <div class="card-body-lc"><a class="btn btn-outline-primary" href="{% url 'accounts:security' %}">Open security</a></div></div>
+  </div>
+</div>
+{% endblock %}

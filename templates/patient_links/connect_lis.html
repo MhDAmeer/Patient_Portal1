@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Connect to a lab{% endblock %}
+{% block page_title %}Connect to a lab{% endblock %}
+{% block content %}
+<div style="max-width:760px" class="mx-auto">
+  {% include 'partials/_stepper.html' with step=1 %}
+
+  <div class="card-lc">
+    <div class="card-body-lc p-4">
+      <h1 class="h3">Connect to a lab</h1>
+      <p class="text-muted">Connecting allows you to access your authorized laboratory information, including orders, released results and reports. Your details are checked against the laboratory record, confirmed with a code sent to your email, and approved by the laboratory administrator.</p>
+
+      {% if link_status == 'REJECTED' %}
+        <div class="alert alert-warning">Your previous request was not approved. You can check your details and try again. <a href="{% url 'links:rejected' %}">More information</a></div>
+      {% elif link_status == 'DISCONNECTED' %}
+        <div class="alert alert-info">Your previous connection was removed. You can connect again below.</div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include 'partials/_form_body.html' %}
+        <button class="btn btn-primary btn-lg w-100" type="submit"><i class="bi bi-patch-check me-1"></i>Verify Patient Details</button>
+      </form>
+    </div>
+  </div>
+  <p class="small text-muted text-center mt-3">Your portal account stays active whether or not you connect.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include 'partials/_head.html' %}
+  <title>{% block title %}Welcome{% endblock %} · Patient Portal</title>
+</head>
+<body>
+<nav class="pub-nav">
+  <div class="container d-flex align-items-center justify-content-between py-3">
+    <a class="d-flex align-items-center gap-2 text-decoration-none" href="{% url 'dashboard:home' %}">
+      <span class="brand-mark" style="background:var(--blue);color:#fff"><i class="bi bi-heart-pulse-fill"></i></span>
+      <span class="fw-bold text-dark">Patient Portal</span>
+    </a>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary" href="{% url 'accounts:login' %}">Sign in</a>
+      <a class="btn btn-primary" href="{% url 'accounts:register' %}">Create account</a>
+    </div>
+  </div>
+</nav>
+{% include 'partials/_messages.html' %}
+{% block content %}{% endblock %}
+<footer class="text-center text-muted small py-4">© Patient Portal</footer>
+{% include 'partials/_scripts.html' %}
+</body>
+</html>

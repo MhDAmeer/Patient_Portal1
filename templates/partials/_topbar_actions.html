@@ -1,0 +1,66 @@
+<div class="topbar-actions">
+  {% if not user.is_staff %}
+    <a class="btn btn-lis" href="{% url 'links:connect' %}" title="Connect to a lab">
+      <i class="bi {% if lis_connected %}bi-patch-check-fill{% else %}bi-link-45deg{% endif %} me-1"></i>Connect to a lab
+    </a>
+
+    {% if lis_links|length > 1 %}
+    <div class="dropdown lab-switcher">
+      <button class="btn btn-sm btn-outline-primary lab-switcher-toggle" type="button" data-bs-toggle="dropdown" aria-label="Choose patient and laboratory">
+        <i class="bi bi-hospital"></i>
+        <span class="lab-switcher-current"><strong>{{ lis_current.request.patient_name|default:"Patient" }}</strong><small>{{ lis_current.display_name }}</small></span>
+        <i class="bi bi-chevron-down small"></i>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end lab-switcher-menu">
+        {% for l in lis_links %}
+          <form method="post" action="{% url 'links:switch' %}">{% csrf_token %}
+            <input type="hidden" name="link" value="{{ l.pk }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="dropdown-item lab-switcher-item {% if l.pk == lis_current.pk %}active{% endif %}" type="submit">
+              <strong>{{ l.request.patient_name|default:"Patient" }}</strong><small>{{ l.display_name }}</small>
+            </button>
+          </form>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="dropdown">
+      <button class="icon-btn" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Notifications">
+        <i class="bi bi-bell"></i>{% if unread_count %}<span class="dot">{{ unread_count }}</span>{% endif %}
+      </button>
+      <div class="dropdown-menu dropdown-menu-end notif-menu">
+        <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+          <strong>Notifications</strong>
+          <a href="{% url 'notifications:index' %}" class="small">View all</a>
+        </div>
+        {% for n in recent_notifications %}
+          <form method="post" action="{% url 'notifications:read' n.pk %}">{% csrf_token %}
+            <button class="notif-item {% if not n.is_read %}unread{% endif %} w-100 text-start border-0 bg-transparent" type="submit">
+              <div class="fw-semibold small">{{ n.title }}</div>
+              <small>{{ n.message|truncatechars:80 }}</small>
+            </button>
+          </form>
+        {% empty %}
+          <div class="empty py-4">You're all caught up.</div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="dropdown">
+    <button class="profile-toggle" type="button" data-bs-toggle="dropdown" aria-label="Account menu">
+      <span class="avatar">{{ user.initials }}</span><span class="name d-none d-md-inline">{{ user.get_short_name }}</span><i class="bi bi-chevron-down small"></i>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end">
+      <div class="px-3 py-2"><div class="fw-semibold">{{ user.full_name }}</div><div class="small text-muted">{{ user.email }}</div></div>
+      <hr class="dropdown-divider">
+      <a class="dropdown-item" href="{% url 'profiles:profile' %}"><i class="bi bi-person me-2"></i>My profile</a>
+      <a class="dropdown-item" href="{% url 'profiles:settings' %}"><i class="bi bi-sliders me-2"></i>Settings</a>
+      <a class="dropdown-item" href="{% url 'accounts:security' %}"><i class="bi bi-shield-lock me-2"></i>Security</a>
+      <hr class="dropdown-divider">
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+        <button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Sign out</button>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,9 @@
+{% extends 'base_public.html' %}
+{% block title %}Not found{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <h1 class="display-6">Page not found</h1>
+  <p class="text-muted">The page you are looking for doesn't exist or isn't available to your account.</p>
+  <a class="btn btn-primary" href="{% url 'dashboard:home' %}">Back to home</a>
+</div>
+{% endblock %}

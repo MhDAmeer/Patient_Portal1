@@ -1,0 +1,19 @@
+{% extends 'base_public.html' %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="hero-pub">
+  <div class="container">
+    <h1>Your laboratory information, safe and simple.</h1>
+    <p class="lead mt-3 mb-4" style="max-width:54ch">Create a free portal account, request appointments, and securely connect your laboratory record to view authorized results and reports.</p>
+    <a class="btn btn-light btn-lg me-2" href="{% url 'accounts:register' %}">Create account</a>
+    <a class="btn btn-outline-light btn-lg" href="{% url 'accounts:login' %}">Sign in</a>
+  </div>
+</section>
+<section class="container py-5">
+  <div class="row g-4">
+    <div class="col-md-4"><div class="feature"><i class="bi bi-person-check"></i><h2 class="h5 mt-2">Register in minutes</h2><p class="mb-0 text-muted">No lab ID needed. Verify your email and sign in right away.</p></div></div>
+    <div class="col-md-4"><div class="feature"><i class="bi bi-shield-lock"></i><h2 class="h5 mt-2">Verified connection</h2><p class="mb-0 text-muted">Linking your lab record needs your details, an emailed code, and administrator approval.</p></div></div>
+    <div class="col-md-4"><div class="feature"><i class="bi bi-calendar2-check"></i><h2 class="h5 mt-2">Book appointments</h2><p class="mb-0 text-muted">Browse facilities and services, pick a slot and track your requests.</p></div></div>
+  </div>
+</section>
+{% endblock %}

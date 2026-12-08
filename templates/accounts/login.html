@@ -1,0 +1,14 @@
+{% extends 'base_auth.html' %}
+{% block title %}Sign in{% endblock %}
+{% block form %}
+<h1>Welcome back</h1>
+<p class="text-muted mb-4">Sign in to your patient portal account.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include 'partials/_form_body.html' %}
+  <div class="text-end mb-3"><a class="small" href="{% url 'accounts:forgot_password' %}">Forgot password?</a></div>
+  <button class="btn btn-primary w-100 py-2" type="submit">Sign in</button>
+</form>
+<p class="text-center text-muted mt-4 mb-0">New here? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+{% endblock %}

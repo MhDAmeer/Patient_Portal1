@@ -1,0 +1,32 @@
+{% with ns=request.resolver_match.namespace name=request.resolver_match.url_name %}
+<aside class="sidebar" id="portal-sidebar" aria-label="Main navigation">
+  <a class="brand" href="{% url 'dashboard:index' %}">
+    <span class="brand-mark"><i class="bi bi-heart-pulse-fill"></i></span>
+    <span>Patient Portal<small>Secure laboratory access</small></span>
+  </a>
+  <button class="sidebar-close d-lg-none" type="button" data-sidebar-close aria-label="Close menu"><i class="bi bi-x-lg"></i></button>
+  <nav class="side-nav nav flex-column">
+    <a class="nav-link {% if ns == 'dashboard' %}active{% endif %}" href="{% url 'dashboard:index' %}"><i class="bi bi-grid-1x2"></i>Dashboard</a>
+    {% if user.is_staff %}
+      <div class="nav-label">Administration</div>
+      <a class="nav-link {% if ns == 'audit' and name == 'requests' %}active{% endif %}" href="{% url 'audit:requests' %}"><i class="bi bi-link-45deg"></i>Connection requests</a>
+      <a class="nav-link {% if ns == 'audit' and name == 'gmail_limits' %}active{% endif %}" href="{% url 'audit:gmail_limits' %}"><i class="bi bi-hospital"></i>Lab Connect Limit</a>
+      <a class="nav-link {% if ns == 'audit' and name == 'logs' %}active{% endif %}" href="{% url 'audit:logs' %}"><i class="bi bi-journal-check"></i>Audit log</a>
+    {% else %}
+      <a class="nav-link {% if ns == 'links' %}active{% endif %}" href="{% url 'links:status' %}"><i class="bi bi-link-45deg"></i>Lab connection</a>
+      <div class="nav-label">Laboratory</div>
+      <a class="nav-link {% if ns == 'orders' %}active{% endif %}" href="{% url 'orders:list' %}"><i class="bi bi-clipboard2-pulse"></i>Lab Orders{% if not lis_connected %}<i class="bi bi-lock-fill ms-auto small"></i>{% endif %}</a>
+      <a class="nav-link {% if ns == 'results' %}active{% endif %}" href="{% url 'results:list' %}"><i class="bi bi-activity"></i>Results{% if not lis_connected %}<i class="bi bi-lock-fill ms-auto small"></i>{% endif %}</a>
+      <a class="nav-link {% if ns == 'reports' %}active{% endif %}" href="{% url 'reports:list' %}"><i class="bi bi-file-earmark-medical"></i>Reports{% if not lis_connected %}<i class="bi bi-lock-fill ms-auto small"></i>{% endif %}</a>
+      <div class="nav-label">Services</div>
+      <a class="nav-link {% if ns == 'appointments' %}active{% endif %}" href="{% url 'appointments:list' %}"><i class="bi bi-calendar2-check"></i>Appointments</a>
+      <a class="nav-link {% if ns == 'notifications' %}active{% endif %}" href="{% url 'notifications:index' %}"><i class="bi bi-bell"></i>Notifications{% if unread_count %}<span class="badge bg-primary ms-auto">{{ unread_count }}</span>{% endif %}</a>
+    {% endif %}
+    <div class="nav-label">Account</div>
+    <a class="nav-link {% if ns == 'profiles' and name == 'profile' %}active{% endif %}" href="{% url 'profiles:profile' %}"><i class="bi bi-person"></i>My Profile</a>
+    <a class="nav-link {% if ns == 'profiles' and name == 'settings' %}active{% endif %}" href="{% url 'profiles:settings' %}"><i class="bi bi-sliders"></i>Settings</a>
+    <a class="nav-link {% if ns == 'accounts' %}active{% endif %}" href="{% url 'accounts:security' %}"><i class="bi bi-shield-lock"></i>Security</a>
+  </nav>
+  <div class="side-foot">{% if user.is_staff %}Portal administration{% else %}Your portal account is separate from your laboratory record.{% endif %}</div>
+</aside>
+{% endwith %}

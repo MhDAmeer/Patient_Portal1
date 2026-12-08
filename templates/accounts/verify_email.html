@@ -1,0 +1,15 @@
+{% extends 'base_auth.html' %}
+{% block title %}Verify email{% endblock %}
+{% block form %}
+<h1>Verify your email</h1>
+<p class="text-muted">Enter the 6-digit code we sent to <strong>{{ masked_email }}</strong>. It expires in <strong data-countdown="{{ seconds_left }}">--:--</strong>.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include 'partials/_form_body.html' %}
+  <button class="btn btn-primary w-100 py-2" type="submit">Verify email</button>
+</form>
+<form method="post" action="{% url 'accounts:resend_verification' %}" class="text-center mt-3">
+  {% csrf_token %}
+  <button class="btn btn-link" type="submit">Resend code</button>
+</form>
+{% endblock %}

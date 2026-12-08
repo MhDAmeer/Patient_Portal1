@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load portal_extras %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Medical reports</h1><p>Preview or download your released reports securely.</p></div></div>
+<div class="card-lc">
+  <form class="card-head filter-toolbar gap-2 flex-wrap" method="get">
+    <input class="form-control" style="max-width:300px" type="search" name="q" value="{{ q }}" placeholder="Search title or order ID">
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+  <div class="table-responsive"><table class="table table-lc">
+    <thead><tr><th>Report</th><th>Order</th><th>Date</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for r in reports %}
+      <tr>
+        <td class="fw-semibold">{{ r.title }}</td>
+        <td>{% if r.order_id %}<a href="{% url 'orders:detail' r.order_id %}">{{ r.order_id }}</a>{% else %}-{% endif %}</td>
+        <td>{{ r.issued_at|lis_dt|date:"d M Y" }}</td>
+        <td class="text-end">
+          <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#pdfModal"
+                  data-pdf-preview="{% url 'reports:file' r.report_id %}?inline=1" data-download="{% url 'reports:file' r.report_id %}" data-title="{{ r.title }}"><i class="bi bi-eye me-1"></i>Preview</button>
+          <a class="btn btn-sm btn-primary" href="{% url 'reports:file' r.report_id %}"><i class="bi bi-download me-1"></i>Download</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">{% include 'partials/_empty.html' with title="No reports available" icon="bi-file-earmark-medical" %}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+
+<div class="modal fade" id="pdfModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title h5" id="pdf-title">Report</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body p-0"><iframe id="pdf-frame" class="pdf-frame" title="Report preview" src="about:blank"></iframe></div>
+    <div class="modal-footer"><a id="pdf-download" class="btn btn-primary" href="#"><i class="bi bi-download me-1"></i>Download</a></div>
+  </div></div>
+</div>
+{% endblock %}

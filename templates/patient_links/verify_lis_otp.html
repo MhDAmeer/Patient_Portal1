@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Verify email code{% endblock %}
+{% block page_title %}Connect to a lab{% endblock %}
+{% block content %}
+<div style="max-width:560px" class="mx-auto">
+  {% include 'partials/_stepper.html' with step=2 %}
+  <div class="card-lc"><div class="card-body-lc p-4">
+    <h1 class="h4">Enter the code sent to your email</h1>
+    <p class="text-muted">Your details matched. The laboratory sent a 6-digit code to <strong>{{ req.gmail_masked }}</strong>. It expires in <strong data-countdown="{{ req.otp_seconds_left }}">--:--</strong>.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include 'partials/_form_body.html' %}
+      <button class="btn btn-primary w-100 py-2" type="submit">Verify code</button>
+    </form>
+    <div class="d-flex justify-content-between mt-3">
+      <form method="post" action="{% url 'links:otp_resend' %}">{% csrf_token %}<button class="btn btn-link p-0" type="submit">Resend code</button></form>
+      <form method="post" action="{% url 'links:cancel' %}" data-confirm="Cancel this request and start over?">{% csrf_token %}<button class="btn btn-link p-0 text-muted" type="submit">Start over</button></form>
+    </div>
+    <p class="small text-muted mt-3 mb-0">Verifying the code does not connect your account yet. The laboratory administrator must approve the request next.</p>
+  </div></div>
+</div>
+{% endblock %}

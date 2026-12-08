@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include 'partials/_head.html' %}
+  <title>{% block title %}Dashboard{% endblock %} · Patient Portal</title>
+</head>
+<body>
+<div class="app-shell">
+  {% include 'partials/_sidebar.html' %}
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn d-lg-none" type="button" data-sidebar-toggle aria-label="Open menu" aria-expanded="false" aria-controls="portal-sidebar"><i class="bi bi-list fs-5"></i></button>
+      <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+      {% include 'partials/_topbar_actions.html' %}
+    </header>
+    <main class="app-content">
+      {% include 'partials/_messages.html' %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="app-footer">
+      Patient Portal
+      {% if lis_mock_mode %}<span class="mock-badge ms-2">MOCK LIS · development only</span>{% endif %}
+    </footer>
+  </div>
+  <div class="sidebar-backdrop" data-sidebar-close></div>
+</div>
+{% include 'partials/_scripts.html' %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

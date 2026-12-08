@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Lab Connect Limit{% endblock %}
+{% block page_title %}Lab Connect Limit{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Lab Connect Limit</h1><p>Up to {{ default_limit }} patient accounts can connect with one portal login email by default. Set an override below when needed.</p></div>
+</div>
+
+<div class="row g-4 align-items-start">
+  <div class="col-lg-5">
+    <section class="card-lc">
+      <div class="card-head"><h2>Set an email limit</h2></div>
+      <div class="card-body-lc">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+              {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          {% for error in form.non_field_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+          <button class="btn btn-primary" type="submit">Save limit</button>
+        </form>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-7">
+    <section class="card-lc">
+      <div class="card-head"><h2>Portal account limits</h2></div>
+      <div class="table-responsive">
+        <table class="table table-lc">
+          <thead><tr><th>Portal login email</th><th>Patients in use</th><th>Limit</th><th>Update limit</th></tr></thead>
+          <tbody>
+          {% for limit in limits %}
+            <tr>
+              <td>{{ limit.gmail }}</td>
+              <td>{{ limit.account_count }}</td>
+              <td>{{ limit.max_accounts }}</td>
+              <td>
+                <form method="post" class="limit-edit-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="gmail" value="{{ limit.gmail }}">
+                  <input class="form-control" type="number" name="max_accounts" min="1" value="{{ limit.max_accounts }}" aria-label="Patient limit for {{ limit.gmail }}">
+                  <button class="btn btn-sm btn-outline-primary" type="submit">Update</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4">{% include 'partials/_empty.html' with title="No portal account limits yet" text="The default limit of 5 applies to each portal login email." icon="bi-hospital" %}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

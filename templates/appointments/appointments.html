@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load portal_extras %}
+{% block title %}Appointments{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Appointments</h1><p>Appointments you booked here. To change or cancel one, please contact the laboratory.</p></div>
+</div>
+
+<div class="card-lc mb-4"><div class="card-head"><h2>Upcoming</h2></div>
+  <div class="table-responsive"><table class="table table-lc">
+    <thead><tr><th>Service</th><th>Facility</th><th>When</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for a in upcoming %}
+      <tr>
+        <td class="fw-semibold">{{ a.service_name }}</td><td>{{ a.facility_name }}</td><td>{{ a.start|date:"D, d M Y · H:i" }}</td>
+        <td>{% include 'partials/_status_badge.html' with status=a.status %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">{% include 'partials/_empty.html' with title="No upcoming appointments" icon="bi-calendar2" %}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+
+<div class="card-lc"><div class="card-head"><h2>Past &amp; closed</h2></div>
+  <div class="table-responsive"><table class="table table-lc">
+    <thead><tr><th>Service</th><th>Facility</th><th>When</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for a in past %}
+      <tr><td>{{ a.service_name }}</td><td>{{ a.facility_name }}</td><td>{{ a.start|date:"d M Y · H:i" }}</td><td>{% include 'partials/_status_badge.html' with status=a.status %}</td></tr>
+    {% empty %}
+      <tr><td colspan="4">{% include 'partials/_empty.html' with title="Nothing here yet" icon="bi-clock-history" %}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+{% endblock %}

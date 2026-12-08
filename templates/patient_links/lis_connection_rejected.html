@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Request not approved{% endblock %}
+{% block page_title %}LIS connection{% endblock %}
+{% block content %}
+<div style="max-width:640px" class="mx-auto">
+  <div class="card-lc"><div class="card-body-lc p-4 text-center">
+    <div class="stat justify-content-center mb-3"><div class="ico" style="width:64px;height:64px;font-size:1.9rem;background:#fde8ec;color:var(--bad)"><i class="bi bi-x-octagon"></i></div></div>
+    <h1 class="h4">Your connection request was not approved</h1>
+    <p class="text-muted">No laboratory record was linked and no clinical information is available in the portal. Your portal account remains active. Please contact your laboratory if you believe this is a mistake.</p>
+    <p class="small text-muted">Decision recorded {{ req.decided_at|date:"d M Y, H:i" }}.</p>
+    <a class="btn btn-primary" href="{% url 'links:connect' %}">Try again</a>
+    <a class="btn btn-outline-primary" href="{% url 'dashboard:index' %}">Back to dashboard</a>
+  </div></div>
+</div>
+{% endblock %}

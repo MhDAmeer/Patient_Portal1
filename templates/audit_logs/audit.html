@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load portal_extras %}
+{% block title %}{% if tab == 'logs' %}Audit log{% else %}Connection requests{% endif %}{% endblock %}
+{% block page_title %}{% if tab == 'logs' %}Audit log{% else %}Connection requests{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if tab == 'logs' %}Audit log{% else %}Connection requests{% endif %}</h1><p>{% if tab == 'logs' %}Review security and account activity.{% else %}Read-only request monitoring. Approval and rejection are performed only by the LIS administrator.{% endif %}</p></div></div>
+
+<div class="card-lc">
+  <form class="card-head filter-toolbar gap-2 flex-wrap" method="get">
+    <input class="form-control" style="max-width:280px" type="search" name="q" value="{{ q }}" placeholder="{% if tab == 'logs' %}Search actor or action{% else %}Search user email{% endif %}">
+    {% if tab == 'requests' %}
+      <select class="form-select" style="max-width:260px" name="status" onchange="this.form.submit()">
+        <option value="">All statuses</option>
+        {% for value, name in statuses %}<option value="{{ value }}" {% if value == selected %}selected{% endif %}>{{ name }}{% if counts %}{% for k, n in counts.items %}{% if k == value %} ({{ n }}){% endif %}{% endfor %}{% endif %}</option>{% endfor %}
+      </select>
+    {% endif %}
+    <button class="btn btn-primary" type="submit">Filter</button>
+  </form>
+
+  <div class="table-responsive"><table class="table table-lc">
+  {% if tab == 'logs' %}
+    <thead><tr><th>Time</th><th>Action</th><th>Actor</th><th>Target</th><th>IP</th></tr></thead>
+    <tbody>
+    {% for l in page %}
+      <tr><td class="text-nowrap">{{ l.created_at|date:"d M Y, H:i:s" }}</td><td><span class="status-badge info">{{ l.action }}</span></td><td>{{ l.actor }}</td><td class="small text-muted">{{ l.target }}</td><td>{{ l.ip_address|default:"-" }}</td></tr>
+    {% empty %}<tr><td colspan="5">{% include 'partials/_empty.html' with title="No audit entries" icon="bi-journal" %}</td></tr>{% endfor %}
+    </tbody>
+  {% else %}
+    <thead><tr><th>Started</th><th>User</th><th>Patient (as returned by LIS)</th><th>MRN</th><th>Status</th><th>Decision</th></tr></thead>
+    <tbody>
+    {% for r in page %}
+      <tr>
+        <td class="text-nowrap">{{ r.created_at|date:"d M Y, H:i" }}</td>
+        <td>{{ r.user.email }}</td>
+        <td>{{ r.patient_name|default:"-" }}{% if r.dob %}<div class="small text-muted">DOB {{ r.dob|date:"d M Y" }} · {{ r.gmail_masked }}</div>{% endif %}</td>
+        <td>{{ r.mrn|default:r.mrn_masked|default:"-" }}</td>
+        <td>{% include 'partials/_status_badge.html' with status=r.status %}</td>
+        <td class="small">{% if r.decided_at %}{{ r.decided_by }}<div class="text-muted">{{ r.decided_at|date:"d M Y, H:i" }}</div>{% if r.decision_reason %}<div class="text-muted">Reason: {{ r.decision_reason }}</div>{% endif %}{% else %}-{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="6">{% include 'partials/_empty.html' with title="No connection requests" icon="bi-link-45deg" %}</td></tr>{% endfor %}
+    </tbody>
+  {% endif %}
+  </table></div>
+
+  {% if page.paginator.num_pages > 1 %}
+  <div class="d-flex justify-content-between align-items-center p-3">
+    <span class="small text-muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    <div class="btn-group">
+      {% if page.has_previous %}      <a class="btn btn-sm btn-outline-primary" href="?q={{ q|urlencode }}&status={{ selected }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        {% if page.has_next %}<a class="btn btn-sm btn-outline-primary" href="?q={{ q|urlencode }}&status={{ selected }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

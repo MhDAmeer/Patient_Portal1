@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load portal_extras %}
+{% block title %}LIS connection{% endblock %}
+{% block page_title %}LIS connection{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>LIS connection</h1><p>The link between your portal account and your laboratory record.</p></div>
+  {% include 'partials/_status_badge.html' with status=current %}
+</div>
+
+<div class="row g-4 align-items-start">
+  <div class="col-lg-5">
+    <div class="card-lc"><div class="card-head"><h2>Current status</h2></div>
+      <div class="card-body-lc">
+        {% if links %}
+          {% for l in links %}
+          <div class="d-flex justify-content-between align-items-start {% if not forloop.last %}border-bottom pb-3 mb-3{% endif %}">
+            <div><div class="fw-semibold">{{ l.display_name }}</div>
+              <div class="small text-muted">MRN {{ l.mrn_masked }} · connected {{ l.linked_at|date:"d M Y" }}</div></div>
+            <form method="post" action="{% url 'links:disconnect' %}" data-confirm="Disconnect {{ l.display_name }}? You will lose access to its information until you reconnect.">{% csrf_token %}
+              <input type="hidden" name="link" value="{{ l.pk }}">
+              <button class="btn btn-sm btn-outline-primary" type="submit">Disconnect</button></form>
+          </div>
+          {% endfor %}
+          <a class="btn btn-primary mt-3" href="{% url 'links:connect' %}">Connect another lab</a>
+        {% elif current == 'ADMIN_APPROVAL_PENDING' or current == 'OTP_VERIFIED' %}
+          <p class="text-muted">Your patient details and email code have been verified. Your LIS connection request is awaiting administrator approval.</p>
+          <a class="btn btn-primary" href="{% url 'links:pending' %}">View request</a>
+        {% elif current == 'OTP_VERIFICATION_PENDING' %}
+          <p class="text-muted">Enter the code sent to your email to continue.</p>
+          <a class="btn btn-primary" href="{% url 'links:otp' %}">Enter code</a>
+        {% elif current == 'REVIEW_REQUIRED' %}
+          <p class="text-muted">Your details need manual review by the laboratory.</p>
+          <a class="btn btn-primary" href="{% url 'links:review' %}">See details</a>
+        {% else %}
+          <p class="text-muted">Connect to view your orders, results and reports.</p>
+          <a class="btn btn-primary" href="{% url 'links:connect' %}">Connect to a lab</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card-lc"><div class="card-head"><h2>Request history</h2></div>
+      <div class="table-responsive"><table class="table table-lc">
+        <thead><tr><th>Started</th><th>Status</th><th>Decided</th></tr></thead>
+        <tbody>
+        {% for r in history %}
+          <tr><td>{{ r.created_at|date:"d M Y, H:i" }}</td><td>{% include 'partials/_status_badge.html' with status=r.status %}</td><td>{% if r.decided_at %}{{ r.decided_at|date:"d M Y" }}{% else %}-{% endif %}</td></tr>
+        {% empty %}
+          <tr><td colspan="3">{% include 'partials/_empty.html' with title="No connection requests yet" icon="bi-link-45deg" %}</td></tr>
+        {% endfor %}
+        </tbody></table></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

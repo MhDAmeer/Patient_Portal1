@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load portal_extras %}
+{% block title %}{{ result.test_name }}{% endblock %}
+{% block page_title %}Result details{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ result.test_name }}</h1><p>Released {{ result.released_at|lis_dt|date:"d M Y" }}{% if result.order_id %} · Order <a href="{% url 'orders:detail' result.order_id %}">{{ result.order_id }}</a>{% endif %}</p></div>
+  <a class="btn btn-outline-primary" href="{% url 'results:list' %}">Back</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card-lc"><div class="card-body-lc">
+      <div class="text-muted small">Result</div>
+      <div class="display-6 fw-semibold">{{ result.value }} <span class="fs-5 text-muted">{{ result.unit }}</span></div>
+      {% if result.flag %}<div class="mt-2">{% include 'partials/_status_badge.html' with status=result.flag %}</div>{% endif %}
+      <hr>
+      <dl class="row small mb-0">
+        <dt class="col-5 text-muted fw-normal">Reference range</dt><dd class="col-7">{{ result.reference_range|default:"-" }}</dd>
+        <dt class="col-5 text-muted fw-normal">Facility</dt><dd class="col-7">{{ result.facility|default:"-" }}</dd>
+      </dl>
+      <p class="small text-muted mt-3 mb-0">Please discuss your results with your doctor. This portal does not provide a diagnosis.</p>
+    </div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card-lc"><div class="card-head"><h2>History</h2></div>
+      <div class="card-body-lc">
+        {% if can_chart %}
+          <div class="chart-box mb-3"><canvas id="history-chart"></canvas></div>
+          {{ chart|json_script:"chart-data" }}
+        {% endif %}
+        <div class="table-responsive"><table class="table table-lc">
+          <thead><tr><th>Date</th><th>Value</th><th>Flag</th></tr></thead>
+          <tbody>{% for h in history %}<tr><td>{{ h.released_at|lis_dt|date:"d M Y" }}</td><td>{{ h.value }} {{ h.unit }}</td><td>{% if h.flag %}{% include 'partials/_status_badge.html' with status=h.flag %}{% endif %}</td></tr>{% endfor %}</tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% load static %}
+{% if can_chart %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+{% endif %}
+{% endblock %}

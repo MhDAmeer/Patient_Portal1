@@ -1,0 +1,12 @@
+{% extends 'base_auth.html' %}
+{% block title %}Create account{% endblock %}
+{% block form %}
+<h1>Create your account</h1>
+<p class="text-muted mb-4">No laboratory ID needed. You can connect your lab record later.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include 'partials/_form_body.html' %}
+  <button class="btn btn-primary w-100 py-2" type="submit">Create account</button>
+</form>
+<p class="text-center text-muted mt-4 mb-0">Already registered? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+{% endblock %}
